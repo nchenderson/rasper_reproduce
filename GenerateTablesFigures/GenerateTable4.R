@@ -17,7 +17,7 @@ rownames(RegCoefs) <- c("PSA $> 30$ ng/mL",
                         "MSI Unknown",
                         "MSI Unstable",
                         "MMRd",
-                        "TMB",
+                        "log(TMB)",
                         "TSG",
                         "\textit{CDK12}")
 

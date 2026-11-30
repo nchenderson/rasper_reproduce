@@ -27,11 +27,12 @@ Yct <- ProstateICI$ypseudo_3yr_cent
 
 
 #risk_mod_form <- ypseudo_3yr_cent ~ psa + VISCERAL + ecog + chemo_dur
-risk_mod_form <- ypseudo_3yr_cent ~ psa + VISCERAL + ecog + chemo_dur + MSI_STATUS + TMB + mmrd + TSG + CDK12
+risk_mod_form <- ypseudo_3yr_cent ~ psa + VISCERAL + ecog + chemo_dur + MSI_STATUS + lnTMB + mmrd + TSG + CDK12
 
 lm_test <- lm(risk_mod_form, data=ProstateICI)
 
 XX <- model.matrix(risk_mod_form, data=ProstateICI)
+## Just center the design matrix don't scale it:
 Xs <- scale(XX, scale=FALSE)[,-1]
 
 ## Define target vector of regression coefficients
@@ -39,12 +40,15 @@ beta.orig <- -c(log(2.09), log(1.63), log(1.91), log(1.57))
 beta.tl <- c(beta.orig, rep(0, 6))
 #beta.tl <- beta.orig
 mu.ext <- as.numeric(Xs%*%beta.tl)
-#cor(mu.ext, lm_test$fitted.values, method="spearman")
 
 ## The matrix RegCoefs will store the regression coefficients estimated by each model
 nmethods <- 7
 RegCoefs <- matrix(NA, nrow=ncol(Xs), ncol=nmethods)
-FitValMat <- matrix(NA, nrow=nrow(Xs), ncol=nmethods)
+FitValMat <- matrix(NA, nrow=nrow(Xs), ncol=nmethods + 1)
+FitValMat[,8] <- mu.ext
+colnames(FitValMat) <- c("OLS", "Ridge", "DTL", "ATL",
+                         "Augm", "RASPERK", "RASPERS",
+                         "External")
 
 ## 1. OLS
 
@@ -68,15 +72,13 @@ FitValMat[,2] <- direct_ridge$fitted.values
 aseq <- c(0, exp(log(50) - log(100) + 0:ngrid*(log(100))/ngrid)) ## 400 leads to sum(coef^2) <= 0.2
 loo_dtl <- LooCVInformativeRidge(y=Yct, X=Xs, alpha.seq=aseq, beta.prior=beta.tl)
 
-#plot(aseq, loo_dtl)
-
 alpha.dtl.best <- aseq[which.min(loo_dtl)]
 direct_dtl <- InformativeRidge(y=Yct, X=Xs, alpha=alpha.dtl.best, beta.prior=beta.tl)
 
 RegCoefs[,3] <- direct_dtl$coef
 FitValMat[,3] <- direct_dtl$fitted.values
 
-## 3. Angle TL
+## Angle TL
 lmax <- exp(12)
 aseq <- c(0, exp(log(50) - log(100) + 0:ngrid*(log(100))/ngrid))
 lseq <- c(0, exp(log(lmax) - log(100) + 0:ngrid*(log(100))/ngrid))
@@ -148,6 +150,8 @@ rownames(RegCoefs) <- colnames(Xs)
 RegCoefs <- RegCoefs[c(1, 2, 3, 4, 5, 6, 8, 7, 9, 10),]
 
 ## Save the regression coefficients and fitted values: 
-save(RegCoefs, file="DataAnalysis/EstimatedRegressionCoefficients.RData")
+save(RegCoefs, lambda.best.kendall, alpha.best.kendall,
+     lambda.best.spear, alpha.best.spear,
+     file="DataAnalysis/EstimatedRegressionCoefficients.RData")
 save(FitValMat, file="DataAnalysis/AllFittedValues.RData")
 

@@ -234,7 +234,7 @@ for(k in 1:npts) {
   }
 }
 ClinProstateImmuno$psa <- rep("No", nrow(ClinProstateImmuno))
-ClinProstateImmuno$psa[PSApriorICI > 30] <- "Yes"
+ClinProstateImmuno$psa[PSApriorICI >= 30] <- "Yes"
 ClinProstateImmuno$ecog <- ifelse(ECOGpriorICI >= 2, "Yes", "No")
 ClinProstateImmuno$mmrd <- MMRpriorICI
 
@@ -268,13 +268,16 @@ ClinProstateImmunoNGS$ICWeights <- ICWeights
 
 ### Also save RMST pseudo-values
 sfit <- survfit(Surv(OS_From_Trt, OS_STATUS_NUM) ~ 1, data=ClinProstateImmunoNGS)
-## Do 1 or 2 or 3 year RMST pseudo-values.
+## Do 3-year RMST pseudo-values.
 
 ypseudo_3yr <- pseudo(sfit, times=365.25*3, type="RMST")
 ClinProstateImmunoNGS$ypseudo_3yr <- ypseudo_3yr
 
 ## Remove patient with missing time on chemo information:
 ClinProstateImmunoNGS <- ClinProstateImmunoNGS[!is.na(ClinProstateImmunoNGS$chemo_dur),]
+
+## Createa log-TMB variable in place of TMB
+ClinProstateImmunoNGS$lnTMB <- log(ClinProstateImmunoNGS$TMB)
 
 ### Now, save file as MSKProstateICI.csv in whichever local directory you prefer
 setwd("~/Library/Mobile Documents/com~apple~CloudDocs/Documents/RankDataIntegration/rasper_reproduce")

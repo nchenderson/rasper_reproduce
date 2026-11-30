@@ -23,7 +23,7 @@ Yct <- ProstateICI$ypseudo_3yr_cent
 ## 2. Presence of an alteration in a tumor-suppressor genes (TSG): TP53, PTEN, or RB1
 ## 3. Presence of a CDK12 alteration
 ## 4. tumor mutational burden.
-risk_mod_form <- ypseudo_3yr_cent ~ psa + VISCERAL + ecog + chemo_dur + MSI_STATUS + TMB + mmrd + TSG + CDK12
+risk_mod_form <- ypseudo_3yr_cent ~ psa + VISCERAL + ecog + chemo_dur + MSI_STATUS + lnTMB + mmrd + TSG + CDK12
 
 lm_test <- lm(risk_mod_form, data=ProstateICI)
 
@@ -109,7 +109,7 @@ load("DataAnalysis/EstimatedRegressionCoefficients.RData")
   par(mar=c(4.1, 4.1, 1.5, 0.5))
   plot(log(LamVals), CorVals, xlab=expression(ln(lambda)), ylab=expression(paste("Kendall's ", tau)),
        main="Rank Association between the External Risk Model and RASPER", type="n",
-       las=1, ylim=c(0.4, 1.0), cex.lab=1.2, cex.main=0.9)
+       las=1, ylim=c(0.45, 1.0), cex.lab=1.2, cex.main=0.9)
   points(log(LamVals), CorVals, pch=16)
   points(log(LamVals), CorValsS, pch=16, col="red")
   lines(log(LamVals), CorVals)
@@ -117,29 +117,29 @@ load("DataAnalysis/EstimatedRegressionCoefficients.RData")
   #abline(v=log(lambda.best.kendall), lty=2, lwd=2)
   #abline(v=log(lambda.best.spear), lty=2, lwd=2, col="red")
   segments(x0 = log(lambda.best.kendall), y0 = 0.3, 
-           x1 = log(lambda.best.kendall), y1 = 0.7, lty = 2, lwd=2)
+           x1 = log(lambda.best.kendall), y1 = 0.8, lty = 2, lwd=2)
   segments(x0 = log(lambda.best.spear), y0 = 0.3, 
-           x1 = log(lambda.best.spear), y1 = 0.7, lty = 2,
+           x1 = log(lambda.best.spear), y1 = 0.8, lty = 2,
            lwd=2, col="red")
   legend("topleft", legend=c("RASPER (Spearman)", expression(paste("RASPER (Kendall's ", tau, ")"))), lwd=3,
          col=c("red", "black"), bty="n")
-  text(x = log(lambda.best.kendall) - 2.1, y = 0.64, 
+  text(x = log(lambda.best.kendall) - 2.4, y = 0.74, 
        labels = expression(paste("Best ", lambda, " by LOOCV")), pos = 4,
        cex=0.6)
-  text(x = log(lambda.best.kendall) - 2.3, y = 0.61, 
+  text(x = log(lambda.best.kendall) - 2.7, y = 0.71, 
        labels = expression(paste("for RASPER (Kendall's ", tau, ")")), 
        pos = 4, cex=0.6)
-  text(x = log(lambda.best.spear) + 0.6, y = 0.45, 
+  text(x = log(lambda.best.spear) + 0.6, y = 0.56, 
        labels = expression(paste("Best ", lambda, " by LOOCV")), pos = 4,
        cex=0.6)
-  text(x = log(lambda.best.spear) + 0.4, y = 0.42, 
+  text(x = log(lambda.best.spear) + 0.4, y = 0.53, 
        labels = "for RASPER (Spearman)", 
        pos = 4, cex=0.6)
-  arrows(x0 = 13.3, y0 =0.64, 
-         x1 = log(lambda.best.kendall)-0.05, y1= 0.64, 
+  arrows(x0 = 13.4, y0=0.74, 
+         x1 = log(lambda.best.kendall)-0.05, y1= 0.74, 
          lwd=2, length=0.10)
-  arrows(x0 = 14.7, y0 =0.45, 
-         x1 = log(lambda.best.spear)+0.05, y1= 0.45, 
+  arrows(x0 = 15.4, y0 =0.56, 
+         x1 = log(lambda.best.spear)+0.05, y1= 0.56, 
          col="red", lwd=2, length=0.10)
   dev.off()
 

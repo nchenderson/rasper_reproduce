@@ -10,11 +10,9 @@ beta.true <- c(2, -1, 0.5, 0, 0)
 ##. of the internal dataset
 ##. We considered nint=25, nint=50, and nint=100 so far
 ##################################################
-nint <- 100
+nint <- 25
 
 nreps <- 100 #(used for paper)
-
-#nreps <- 3
 
 BetaExt <- rbind(beta.true,
                  c(0.9, -0.1, 0.5, 0.25, -0.2),
@@ -190,11 +188,11 @@ Results[,10] <- colMeans(MSERPENAIC)
 Results[,11] <- colMeans(MSERPENK)
 
 if(nint==25) {
-  fname <- "SimulationResults/Simulation1a_n25_tmp.RData"
+  fname <- "SimulationResults/Simulation1a_n25.RData"
 } else if(nint==50) {
-  fname <- "SimulationResults/Simulation1a_n50_tmp.RData"
+  fname <- "SimulationResults/Simulation1a_n50.RData"
 } else if(nint==100) {
-  fname <- "SimulationResults/Simulation1a_n100_tmp.RData"
+  fname <- "SimulationResults/Simulation1a_n100.RData"
 }
 save(Results, TrueRankCorr, MuDiscr, MSERPEN, MSELM, MSERidge, MSEDTL,
      MSEAngle, MSEAug, MSERPENAIC, MSERPENK, file=fname)
